@@ -62,6 +62,16 @@ function postJson(url, key, body, timeoutMs) {
   });
 }
 
+function readLocalKey() {
+  try {
+    const here = fileURLToPath(import.meta.url);
+    const root = path.resolve(path.dirname(here), '..');
+    const f = path.join(root, '.glm-key');
+    if (fs.existsSync(f)) return fs.readFileSync(f, 'utf8').trim();
+  } catch (e) { /* ignore */ }
+  return '';
+}
+
 function resolveProvider(provider, opts) {
   if (provider === 'local') {
     const probes = [
@@ -87,7 +97,7 @@ function resolveProvider(provider, opts) {
     return [{ provider: 'custom', model, url, key }];
   }
   // glm (default)
-  const key = opts.apiKey || env('GLM_API_KEY');
+  const key = opts.apiKey || env('GLM_API_KEY') || readLocalKey();
   if (!key) throw new Error('glm provider needs GLM_API_KEY (or --api-key)');
   const model = opts.model || (opts.thinking ? GLM_THINKING_MODEL : GLM_MODEL);
   const attempts = [{ provider: 'glm', model, url: normUrl(GLM_BASE), key }];

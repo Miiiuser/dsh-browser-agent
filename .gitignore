@@ -2,6 +2,7 @@ node_modules/
 profile/
 .npm-cache/
 .env
+.glm-key
 *.log
 .DS_Store
 Thumbs.db
