@@ -62,6 +62,8 @@ export VLM_PROVIDER=custom VLM_BASE_URL=... VLM_MODEL=... VLM_API_KEY=...
 export VLM_PROVIDER=local              # Ollama / LM Studio / llama.cpp
 ```
 
+> If `GLM_API_KEY` only lives in the Windows user registry (e.g. the harness started before the key was set), you can instead write it to a `.glm-key` file in the project root — `vlm.mjs` reads it as a fallback (the file is gitignored).
+
 ## Environment variables
 
 `BA_PORT` (9333), `BA_HEADLESS` (0), `BA_BROWSER` (auto), `BA_PROFILE`, `BA_CDP_URL`, `BA_BRIDGE_URL`,
@@ -71,6 +73,11 @@ export VLM_PROVIDER=local              # Ollama / LM Studio / llama.cpp
 
 See [`SKILL.md`](SKILL.md) (Chinese) and [`plugins/cordis/README.md`](plugins/cordis/README.md) for the
 Cordis plugin that registers `browser_*` tools.
+
+Two install paths:
+
+- **Formal package + agent preset (persistent, recommended)** — copy `dsh-browser-agent-cordis` into `${DSH_HOME}/profiles/node_modules/`, then `agentPresets.copy('standard', 'browser-agent')` and add one row. Sessions on that preset get all 10 tools.
+- **Dynamic plugin (single session)** — paste `plugins/cordis/host.js` into `cordis_define` and run it.
 
 Two sandbox gotchas:
 
