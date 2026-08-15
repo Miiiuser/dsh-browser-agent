@@ -1,0 +1,17 @@
+node_modules/
+profile/
+.npm-cache/
+.env
+*.log
+.DS_Store
+Thumbs.db
+
+# screenshots / test artifacts
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# editor / OS noise
+.idea/
+.vscode/

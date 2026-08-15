@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>dsh-browser-agent demo form</title>
+</head>
+<body>
+  <h1>Demo form</h1>
+  <p>Use <code>browser-agent snapshot</code> to see the refs, then
+     <code>type 3 "your name"</code> and <code>click 6</code>.</p>
+  <form id="demo">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" placeholder="enter username">
+    <br>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password">
+    <br>
+    <button type="submit" id="login">Login</button>
+    <a href="https://example.com" id="help">Help</a>
+  </form>
+  <div id="result"></div>
+  <script>
+    document.getElementById('demo').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var u = document.getElementById('username').value;
+      document.getElementById('result').innerText = 'Hello, ' + u + '!';
+    });
+  </script>
+</body>
+</html>

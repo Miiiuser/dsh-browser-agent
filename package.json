@@ -1,0 +1,42 @@
+{
+  "name": "dsh-browser-agent",
+  "version": "0.1.0",
+  "description": "Browser automation + vision for text-only LLMs. Drive a real browser with Playwright and give text models 'eyes' via GLM / OpenAI-compatible vision. Ships as a DeepSeek Harness skill and a standalone CLI.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "browser-agent": "cli.mjs"
+  },
+  "main": "cli.mjs",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "playwright-core": "^1.49.0"
+  },
+  "keywords": [
+    "browser",
+    "automation",
+    "vision",
+    "deepseek",
+    "harness",
+    "dsh",
+    "playwright",
+    "agent",
+    "glm",
+    "llm",
+    "computer-use",
+    "browser-use"
+  ],
+  "files": [
+    "cli.mjs",
+    "src/",
+    "scripts/",
+    "plugins/",
+    "examples/",
+    "SKILL.md",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ]
+}
