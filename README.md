@@ -85,12 +85,10 @@ browser-agent open https://example.com
 | `browser_see` | 截图 + 视觉描述（GLM） |
 | `browser_vision` | 描述本地图片 |
 
-安装方式（在 DSH 会话里）：
+插件提供两种安装方式，详见 `plugins/cordis/README.md`：
 
-1. 加载 `cordis-plugin-development` 技能；
-2. 用 `cordis_define` 新建插件，把 `plugins/cordis/host.js` 里的函数体作为 `code.host`；
-3. `cordis_run` 激活；
-4. 先把 `host.js` 顶部的 `CLI_PATH` 改成你机器上 `cli.mjs` 的绝对路径。
+- **正式包 + agent preset（常驻，推荐）**：把 `dsh-browser-agent-cordis` 包**物理复制**进 `${DSH_HOME}/profiles/node_modules/`，再用 `agentPresets.copy('standard', 'browser-agent')` 复制一个 preset 并加一行引用（`name: 'dsh-browser-agent-cordis'` + `config.cliPath`）。之后开会话选该 preset 即自带 10 个工具，免去每次 `cordis_define`。
+- **动态插件（单会话，临时）**：把 `plugins/cordis/host.js` 的函数体用 `cordis_define` 填进 `code.host`，`cordis_run` 激活。
 
 > 插件工具内部通过 `shell` 服务调用 `cli.mjs`，因此**桥必须先启动**（`node cli.mjs start` 或 `scripts/start.ps1`）。在沙箱里启动桥若报 `spawn EPERM`，用提权（`danger-full-access`）启动，或用 attach 模式（见下）。
 
@@ -142,6 +140,8 @@ export GLM_API_KEY="你的key"
 ```
 
 在 <https://open.bigmodel.cn> 获取 key。默认模型 `glm-4.6v-flash`（免费、快）；加 `--thinking` 用 `glm-4.1v-thinking-flash`（复杂推理）。429 时自动降级到 thinking 模型。
+
+> 若 `GLM_API_KEY` 只在 Windows 用户注册表里、没进进程环境（比如 DSH 启动早于 key 设置），也可以把 key 写进项目根目录的 `.glm-key` 文件——`vlm.mjs` 会作为兜底读取（该文件已在 `.gitignore` 里，不会提交）。
 
 ### Custom（任意 OpenAI 兼容端点）
 
@@ -211,7 +211,7 @@ dsh-browser-agent/
 │   ├── client.mjs          # HTTP 客户端
 │   └── vlm.mjs             # 视觉调用器
 ├── plugins/
-│   └── cordis/             # DSH Cordis 插件（host.js + README）
+│   └── cordis/             # DSH Cordis 插件（正式包 index.js + 动态源码 host.js + README）
 ├── scripts/                # 启动脚本（start.ps1 / start.sh）
 ├── examples/               # 示例页面
 ├── SKILL.md                # DSH 技能说明（中文）
