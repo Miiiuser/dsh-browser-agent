@@ -1,0 +1,20 @@
+{
+  "name": "dsh-browser-agent-cordis",
+  "version": "0.1.0",
+  "description": "Cordis plugin that registers browser automation + vision tools (browser_*) for DeepSeek Harness, powered by the dsh-browser-agent CLI",
+  "type": "module",
+  "main": "index.js",
+  "license": "MIT",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "cordis",
+    "browser",
+    "automation",
+    "vision"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "*",
+    "@deepseek-ai/dsh-tools": "*"
+  }
+}

@@ -2,27 +2,68 @@
 
 给 DeepSeek Harness 会话注册一组 `browser_*` 模型工具，让 agent 原生拥有浏览器自动化 + 视觉识别能力。
 
-## 文件
+提供**两种形态**：
 
-- `host.js` —— 插件 Host 源码（纯 JavaScript 函数体，无 import/require）。
+| 形态 | 文件 | 生命周期 | 适用 |
+|---|---|---|---|
+| 正式 npm 包 | `index.js` + `package.json` | 挂载 preset 的会话常驻 | 跨会话 / 团队 |
+| 动态插件源码 | `host.js` | 会话级、进程内 | 临时试用、单会话 |
 
-## 安装（在 DSH 会话里）
+## 方式一：正式包 + agent preset（常驻，推荐）
 
-1. 加载技能：`cordis-plugin-development`。
-2. 修改 `host.js` 顶部的 `CLI_PATH` 为 `cli.mjs` 的绝对路径（正斜杠）。
-3. 用 `cordis_define` 新建插件，`kind: "new"`、`idPrefix` 随意（3–6 个小写字母），把 `host.js` 从 `const CLI_PATH` 到 `return {...}` 的函数体填进 `code.host`。
-4. 用返回的 `pluginId` / `packageId` 调 `cordis_run`（`mode: "run"`）。
-5. 确认 `Tool.listTools` 里出现 `browser_status` 等 10 个工具。
+这是"工具常驻"的落地方式，已实测打通。
+
+### 1. 把插件包放进 DSH 的 profile node_modules
+
+DSH 的 loader 从 `${DSH_HOME}/profiles/<profile>/` 解析 preset 里的包名，向上找到
+`${DSH_HOME}/profiles/node_modules/`（pnpm hoisted）。所以把本包**物理复制**进去：
+
+```powershell
+$dest = "$env:DSH_HOME\profiles\node_modules\dsh-browser-agent-cordis"
+New-Item -ItemType Directory -Path $dest -Force
+Copy-Item package.json $dest
+Copy-Item index.js $dest
+```
+
+> ⚠️ 必须**物理复制**，不能用 junction/软链接——否则 Node 解析到真实路径后，
+> peer 依赖（`@deepseek-ai/dsh-tools` 等）会找不到。
+
+### 2. 复制一个 preset 并加插件行
+
+用 `agentPresets` 服务（`editing-cordis-compositions` 技能）复制 standard：
+
+```
+agentPresets.copy('standard', 'browser-agent')
+```
+
+然后在 `${DSH_HOME}/.agent-presets/browser-agent/agent.cordis.yml` 末尾加：
+
+```yaml
+- id: tool-browser-agent
+  name: 'dsh-browser-agent-cordis'
+  config:
+    cliPath: 'C:/Users/<you>/dsh-browser-agent/cli.mjs'
+```
+
+### 3. 挂载验证
+
+```
+agentPresets.standingKeyFor('browser-agent')   # 返回正常即挂载成功
+```
+
+之后用 `browser-agent` preset 开会话，就自带 10 个 `browser_*` 工具。
+
+## 方式二：动态插件（单会话，临时）
+
+1. 加载技能 `cordis-plugin-development`。
+2. 把 `host.js` 里 `const CLI_PATH` 到 `return {...}` 的函数体填进 `cordis_define` 的 `code.host`。
+3. `cordis_run` 激活。
 
 ## 前置条件
 
-- 桥必须先启动：`node cli.mjs start`（或 `scripts/start.ps1`）。
-- 沙箱里启动桥若报 `spawn EPERM`，用提权（`sandbox_permissions: "danger-full-access"`）启动，或用 attach 模式（自己 `--remote-debugging-port` 起浏览器 + `BA_CDP_URL`）。
+- 桥必须先启动：`node cli.mjs start`（沙箱里若报 `spawn EPERM`，用提权或 attach 模式 `BA_CDP_URL`）。
 - 机器上要有 `node`（PATH 内）。
-- 视觉（`browser_see` / `browser_vision`）需要 `GLM_API_KEY`，或在进程环境里注入：
-  ```powershell
-  $env:GLM_API_KEY = [Environment]::GetEnvironmentVariable('GLM_API_KEY','User')
-  ```
+- 视觉（`browser_see` / `browser_vision`）需要 `GLM_API_KEY`：优先读环境变量，否则读项目根目录的 `.glm-key` 文件。
 
 ## 工具清单
 
@@ -43,7 +84,13 @@
 
 插件工具通过 `shell` 服务执行 `node cli.mjs <op> ...`，后者把请求经本地 HTTP 发到常驻桥（`bridge.mjs`），视觉走 `vlm.mjs`（Node TLS，绕开 PowerShell 的 Schannel 问题）。
 
+## 踩坑记录（实现时遇到过）
+
+1. shell 调用必须传 `sandboxPolicy`（用 `ctx.get("sandboxPolicy").resolve({session})` 按会话解析），否则 workspace-write 后端可能报"temp root 必须在 workspace 外"。
+2. shell 结果的 `stdout`/`stderr` 是 `CollectedOutput` 对象（`{text, truncated, spillPath}`），要读 `.text`，不能 `String()`。
+3. 插件包要**物理复制**进 profile 的 hoisted node_modules，不能 junction（见上）。
+
 ## 注意
 
-- 动态插件是**会话级、进程内**的：换会话 / 重启进程后需重新定义并运行。要"对所有会话常驻"，需把它做成 host 组合插件（`editing-cordis-compositions`）。
-- 工具的副作用（注册）都挂在 `ctx.effect` 上，插件 stop/update/undefine 时自动移除。
+- 正式插件通过 `ctx.tools.register` 注册工具，作用域绑定，插件卸载时自动清理（无需手动 `ctx.effect`）。
+- 动态插件是会话级、进程内的，换会话/重启需重定义；常驻请用方式一。
