@@ -4,10 +4,11 @@
 
 用 [Playwright](https://playwright.dev/) 驱动真实浏览器（Edge / Chrome / Chromium），再通过视觉模型（默认智谱 **GLM-4V**，也支持任意 OpenAI 兼容 / 本地模型）把截图转成文字，给文本模型装上"眼睛"。
 
-提供**两种形态**：
+提供**三种形态**：
 
 - **独立 CLI** —— `browser-agent`
 - **DeepSeek Harness Cordis 插件** —— 注册一组 `browser_*` 原生工具，会话内直接调用
+- **右侧浏览器侧边栏** —— DSH 界面内呼出，实时镜像受控浏览器（`plugins/sidebar/`）
 
 不需要 Python，只需 Node 18+。
 
@@ -40,6 +41,8 @@ Playwright 浏览器      ← 手：打开 / 点击 / 输入 / 滚动 / 提取
 - **自动识别浏览器** —— 在 Windows / macOS / Linux 上找 Edge / Chrome / Chromium。
 - **附加模式（attach）** —— 通过 CDP 驱动已运行的浏览器（适合禁止启动浏览器的沙箱）。
 - **结果缓存** —— 按"图片哈希 + prompt + 模型"缓存视觉结果。
+- **标签页跟随** —— 点击新开标签/窗口时自动切到最新页面。
+- **侧边栏预览** —— DSH 界面右侧呼出，镜像受控浏览器画面（截图镜像，可点击/滚动回传交互）。
 
 ## 快速开始（CLI）
 
@@ -115,6 +118,10 @@ browser-agent open https://example.com
 | `type <ref> <text>` | 点击后输入 |
 | `press <key>` | 按键（如 `Enter`） |
 | `scroll <down\|up\|bottom\|top>` | 滚动 |
+| `frame` | 截图返回 base64（供侧栏镜像用） |
+| `viewsize` | 当前视口尺寸 |
+| `click-at <x> <y>` | 按视口坐标点击 |
+| `scroll-at <x> <y> <dy>` | 在坐标处滚动 |
 | `eval <js>` | 执行 JS 并返回结果 |
 | `wait <ms>` | 等待 |
 | `back` / `forward` / `tabs` / `newtab` | 导航 |
@@ -167,6 +174,7 @@ export VLM_PROVIDER=local
 |---|---|---|
 | `BA_PORT` | `9333` | 桥监听端口 |
 | `BA_HEADLESS` | `0` | `1` = 无头 |
+| `BA_VIEWPORT` | `1440x900` | 浏览器视口尺寸（如 `800x1100`，侧栏预览建议用竖屏） |
 | `BA_BROWSER` | `auto` | `edge` / `chrome` / `chromium` / 完整路径 |
 | `BA_PROFILE` | `~/.dsh-browser-agent/profile` | 持久用户数据目录 |
 | `BA_CDP_URL` | *(空)* | 附加到已运行的浏览器而非启动新浏览器 |
@@ -211,7 +219,8 @@ dsh-browser-agent/
 │   ├── client.mjs          # HTTP 客户端
 │   └── vlm.mjs             # 视觉调用器
 ├── plugins/
-│   └── cordis/             # DSH Cordis 插件（正式包 index.js + 动态源码 host.js + README）
+│   ├── cordis/             # DSH Cordis 插件（正式包 index.js + 动态源码 host.js + README）
+│   └── sidebar/            # DSH 侧边栏插件（host.js + client.js + README）
 ├── scripts/                # 启动脚本（start.ps1 / start.sh）
 ├── examples/               # 示例页面
 ├── SKILL.md                # DSH 技能说明（中文）
