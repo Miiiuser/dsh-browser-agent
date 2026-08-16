@@ -18,6 +18,7 @@ description: >
 - `src/bridge.mjs` —— 常驻桥（Playwright 浏览器 + HTTP API）。
 - `src/vlm.mjs` —— 视觉调用器（GLM / custom / local）。
 - `plugins/cordis/` —— Cordis 插件（把 CLI 包装成 `browser_*` 原生工具）。
+- `plugins/sidebar/` —— 右侧浏览器侧边栏插件（host.js + client.js，镜像受控浏览器画面）。
 - `scripts/start.ps1`、`scripts/start.sh` —— 幂等启动脚本。
 
 ## 1. 启动桥（每会话一次）
@@ -101,6 +102,12 @@ open 页面 → snapshot →（需要看才 see）→ click/type → snapshot �
 
 见 `plugins/cordis/README.md`。按它把 `host.js` 用 `cordis_define` 注册，就能在会话里直接用
 `browser_*` 工具（`browser_open`/`browser_snapshot`/`browser_see` 等 10 个），无需手敲 CLI。
+
+## 侧边栏预览（可选）
+
+见 `plugins/sidebar/README.md`。把 `host.js` + `client.js` 用 `cordis_define` 注册，就能在 DSH
+界面右侧呼出一个浏览器侧栏：截图镜像受控浏览器的真实画面（含 agent 的操作），支持点击/滚动
+回传交互，以及 URL 输入框手动导航。
 
 ## 停止
 

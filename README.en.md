@@ -4,10 +4,11 @@ Browser automation **+** vision for **text-only LLMs** (DeepSeek, etc.).
 
 Drive a real browser (Edge / Chrome / Chromium) with [Playwright](https://playwright.dev/), and give a text-only model "eyes" by turning screenshots into text through a vision model (Zhipu **GLM-4V** by default, or any OpenAI-compatible / local model).
 
-Two forms:
+Three forms:
 
 - a **standalone CLI** — `browser-agent`
 - a **DeepSeek Harness Cordis plugin** — registers native `browser_*` tools
+- a **browser sidebar** — a right-side panel inside DSH mirroring the controlled browser (`plugins/sidebar/`)
 
 No Python. Node 18+ only.
 
@@ -33,6 +34,8 @@ Playwright browser        ← the hands: open / click / type / scroll
 - **Three vision providers** — `glm` (free GLM-4V), `custom` (any OpenAI-compatible), `local` (Ollama / LM Studio / llama.cpp).
 - **Auto browser detection** — Edge / Chrome / Chromium on Windows, macOS, Linux.
 - **Attach mode** — drive an already-running browser over CDP (`BA_CDP_URL`).
+- **Tab follow** — auto-switch to the newest tab/popup after a click.
+- **Sidebar preview** — right-side panel in DSH mirroring the controlled browser (screenshot mirror, click/scroll fed back).
 
 ## Quick start
 
@@ -49,7 +52,7 @@ Or `npm link` to expose `browser-agent`.
 ## Commands
 
 Server: `start`, `stop`
-Control: `ping`, `open <url>`, `url`, `title`, `snapshot`, `text`, `html`, `screenshot <path> [-full]`, `click <ref>`, `type <ref> <text>`, `press <key>`, `scroll <dir>`, `eval <js>`, `wait <ms>`, `back`, `forward`, `tabs`, `newtab`
+Control: `ping`, `open <url>`, `url`, `title`, `snapshot`, `text`, `html`, `screenshot <path> [-full]`, `click <ref>`, `type <ref> <text>`, `press <key>`, `scroll <dir>`, `frame`, `viewsize`, `click-at <x> <y>`, `scroll-at <x> <y> <dy>`, `eval <js>`, `wait <ms>`, `back`, `forward`, `tabs`, `newtab`
 Vision: `see <prompt...>`, `vision <image> <prompt...>` (both accept `--provider`, `--thinking`, `--model`, `--api-key`)
 
 ## Vision setup
@@ -66,13 +69,14 @@ export VLM_PROVIDER=local              # Ollama / LM Studio / llama.cpp
 
 ## Environment variables
 
-`BA_PORT` (9333), `BA_HEADLESS` (0), `BA_BROWSER` (auto), `BA_PROFILE`, `BA_CDP_URL`, `BA_BRIDGE_URL`,
+`BA_PORT` (9333), `BA_HEADLESS` (0), `BA_VIEWPORT` (1440x900), `BA_BROWSER` (auto), `BA_PROFILE`, `BA_CDP_URL`, `BA_BRIDGE_URL`,
 `VLM_PROVIDER` (glm), `GLM_API_KEY`, `VLM_BASE_URL`, `VLM_MODEL`, `VLM_API_KEY`, `VLM_LOCAL_MODEL`.
 
 ## DeepSeek Harness
 
 See [`SKILL.md`](SKILL.md) (Chinese) and [`plugins/cordis/README.md`](plugins/cordis/README.md) for the
-Cordis plugin that registers `browser_*` tools.
+Cordis plugin that registers `browser_*` tools, and [`plugins/sidebar/README.md`](plugins/sidebar/README.md)
+for the right-side browser sidebar.
 
 Two install paths:
 
