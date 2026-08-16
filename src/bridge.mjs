@@ -31,6 +31,13 @@ const headless = env('BA_HEADLESS', '0') === '1';
 const cdpUrl = env('BA_CDP_URL', '');
 const profile = env('BA_PROFILE', path.join(env('USERPROFILE') || os.homedir(), '.dsh-browser-agent', 'profile'));
 
+function parseViewport(spec) {
+  const m = /^(\d+)[xX](\d+)$/.exec(String(spec).trim());
+  if (m) return { width: parseInt(m[1], 10), height: parseInt(m[2], 10) };
+  return { width: 1440, height: 900 };
+}
+const viewport = parseViewport(env('BA_VIEWPORT', '1440x900'));
+
 function browserCandidates() {
   const list = [];
   const win = process.platform === 'win32';
@@ -99,7 +106,7 @@ async function connect() {
   const context = await chromium.launchPersistentContext(profile, {
     executablePath: found.path,
     headless,
-    viewport: { width: 1440, height: 900 },
+    viewport,
     args: [
       '--no-sandbox',
       '--disable-gpu',
@@ -197,7 +204,14 @@ async function locatorFor(page, ref) {
 }
 
 export async function startBridge() {
-  const { context, page, managed } = await connect();
+  const { context, page: initialPage, managed } = await connect();
+  let page = initialPage;
+
+  // Follow new tabs/popups: when a click opens a new page, switch the working
+  // page to it so agent actions and the sidebar preview stay on the latest page.
+  context.on('page', (newPage) => {
+    page = newPage;
+  });
 
   // If the browser window is closed (or crashes), exit so the idempotent
   // launcher detects a free port and can relaunch instead of serving dead pages.
@@ -236,8 +250,13 @@ export async function startBridge() {
           await page.screenshot({ path: cmd.path, fullPage: !!cmd.full });
           return ok({ path: cmd.path, fullPage: !!cmd.full });
         case 'click': {
+          const before = context.pages().length;
           const loc = await locatorFor(page, cmd.ref);
           await loc.click({ timeout: 15000 });
+          await page.waitForTimeout(400);
+          const pages = context.pages();
+          const latest = pages[pages.length - 1];
+          if (pages.length > before && latest && !latest.isClosed()) page = latest;
           return ok({ clicked: cmd.ref, url: page.url() });
         }
         case 'type': {
@@ -257,7 +276,7 @@ export async function startBridge() {
           return ok({ scrolled: dir });
         }
         case 'screenshot_base64': {
-          const buf = await page.screenshot({ type: 'jpeg', quality: 60 });
+          const buf = await page.screenshot({ type: 'jpeg', quality: 80 });
           const vp = page.viewportSize() || { width: 1440, height: 900 };
           return ok({ frame: buf.toString('base64'), width: vp.width, height: vp.height, url: page.url() });
         }
