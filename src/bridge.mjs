@@ -256,6 +256,27 @@ export async function startBridge() {
           else await page.mouse.wheel(0, dir === 'up' ? -600 : 600);
           return ok({ scrolled: dir });
         }
+        case 'screenshot_base64': {
+          const buf = await page.screenshot({ type: 'jpeg', quality: 60 });
+          const vp = page.viewportSize() || { width: 1440, height: 900 };
+          return ok({ frame: buf.toString('base64'), width: vp.width, height: vp.height, url: page.url() });
+        }
+        case 'viewsize': {
+          const vp = page.viewportSize();
+          return ok(vp);
+        }
+        case 'click_at': {
+          await page.mouse.click(Number(cmd.x), Number(cmd.y));
+          return ok({ clicked: { x: Number(cmd.x), y: Number(cmd.y) }, url: page.url() });
+        }
+        case 'scroll_at': {
+          const x = Number(cmd.x);
+          const y = Number(cmd.y);
+          const dy = Number(cmd.deltaY) || -600;
+          await page.mouse.move(x, y);
+          await page.mouse.wheel(0, dy);
+          return ok({ scrolled: { x, y, deltaY: dy } });
+        }
         case 'eval': {
           const v = await page.evaluate(cmd.js || 'null');
           return ok(v === undefined ? null : v);

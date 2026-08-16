@@ -102,6 +102,10 @@ async function control() {
     case 'type': op = { op: 'type', ref: rest[0], text: rest.slice(1).join(' ') }; break;
     case 'press': op = { op: 'press', key: rest[0] }; break;
     case 'scroll': op = { op: 'scroll', dir: rest[0] }; break;
+    case 'frame': op = { op: 'screenshot_base64' }; break;
+    case 'viewsize': op = { op: 'viewsize' }; break;
+    case 'click-at': op = { op: 'click_at', x: rest[0], y: rest[1] }; break;
+    case 'scroll-at': op = { op: 'scroll_at', x: rest[0], y: rest[1], deltaY: rest[2] }; break;
     case 'eval': op = { op: 'eval', js: rest.join(' ') }; break;
     case 'wait': op = { op: 'wait', ms: parseInt(rest[0] || '1000', 10) }; break;
     case 'back': op = { op: 'back' }; break;
